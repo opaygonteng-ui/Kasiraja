@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1b4332">
+<link rel="manifest" href="./manifest.json">
 <title>Kasir Mang Opay</title>
 
 <style>
@@ -13,7 +13,8 @@ body{margin:0;background:#f4f9f4;color:#1b4332;font-family:Arial,sans-serif}
 header{background:#1b4332;color:white;padding:14px;text-align:center;position:relative}
 header h1{margin:0;font-size:20px}
 header p{margin:4px 0 0;font-size:12px;color:#d8f3dc}
-.settings-btn{position:absolute;top:14px;right:14px;background:#35634f;border:1px solid #a3b899;color:white;padding:6px 10px;border-radius:6px}
+.header-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px;align-items:center}
+.settings-btn,.help-btn{background:#35634f;border:1px solid #a3b899;color:white;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold}
 main{max-width:960px;margin:auto;padding:10px}
 .panel{background:white;border:1px solid #c8e6c9;border-radius:12px;padding:12px;margin-bottom:10px}
 h2{font-size:16px;margin:0 0 10px;color:#2d6a4f}
@@ -100,6 +101,55 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
  margin-top:3px;
 }
 
+/* ONBOARDING MODAL */
+.onboarding-backdrop{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,0.65);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:16px;
+ z-index:60;
+}
+.onboarding-backdrop.show{display:flex}
+.onboarding-modal{
+ width:100%;
+ max-width:440px;
+ background:white;
+ border:1px solid #c8e6c9;
+ border-radius:14px;
+ padding:18px;
+ color:#1b4332;
+}
+.onboarding-modal h2{margin:0 0 4px;color:#1b4332}
+.onboarding-modal p{margin:0;font-size:12px;color:#52796f}
+.onboarding-steps{
+ list-style:none;
+ padding:0;
+ margin:12px 0 16px;
+ display:grid;
+ gap:8px;
+ font-size:13px;
+ line-height:1.45;
+}
+.onboarding-steps li{
+ background:#f4f9f4;
+ border:1px solid #c8e6c9;
+ border-radius:9px;
+ padding:9px 11px;
+}
+.btn-onboarding-ok{
+ width:100%;
+ padding:11px;
+ border:0;
+ border-radius:8px;
+ background:#2d6a4f;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
 @media print{
  body{background:white}
  header,main>div:not(#receiptPage){display:none!important}
@@ -120,7 +170,10 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
 <header>
  <h1 id="storeNameHeader">BUBUR AYAM MANG OPAY</h1>
  <p>Kasir dan Struk Pembayaran</p>
- <button class="settings-btn" onclick="switchPage('adminPage')">⚙️</button>
+ <div class="header-actions">
+  <button class="help-btn" type="button" onclick="openOnboarding()" title="Panduan">?</button>
+  <button class="settings-btn" type="button" onclick="switchPage('adminPage')" title="Pengaturan">⚙️</button>
+ </div>
 </header>
 
 <main>
@@ -206,8 +259,8 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
    </div>
 
    <div class="actions">
-    <button class="btn2" onclick="clearCart()">Kosongkan</button>
-    <button class="btn" onclick="checkout()">Buat Struk</button>
+    <button class="btn2" type="button" onclick="clearCart()">Kosongkan</button>
+    <button class="btn" type="button" onclick="checkout()">Buat Struk</button>
    </div>
 
    <p class="note">
@@ -226,8 +279,8 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
   <div id="history"></div>
 
   <div class="actions">
-   <button class="btn2" onclick="exportCSV()">Ekspor CSV</button>
-   <button class="btn2" onclick="clearHistory()">Reset Riwayat</button>
+   <button class="btn2" type="button" onclick="exportCSV()">Ekspor CSV</button>
+   <button class="btn2" type="button" onclick="clearHistory()">Reset Riwayat</button>
   </div>
 
   <p class="note">Ekspor berkala untuk cadangan.</p>
@@ -297,15 +350,15 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
 
   <div class="actions no-print">
 
-   <button class="btn" onclick="finishAndPrintReceipt()">
+   <button class="btn" type="button" onclick="finishAndPrintReceipt()">
     Cetak / Simpan PDF
    </button>
 
-   <button class="btn2" onclick="shareReceipt()">
+   <button class="btn2" type="button" onclick="shareReceipt()">
     Bagikan Struk
    </button>
 
-   <button class="btn2" onclick="returnToCashierWithSound()">
+   <button class="btn2" type="button" onclick="returnToCashierWithSound()">
     Kembali ke Kasir
    </button>
 
@@ -327,7 +380,7 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
   <label>Nama toko</label>
   <input id="storeNameInput" type="text" maxlength="80" placeholder="Nama toko">
 
-  <button class="btn" onclick="saveStoreName()">
+  <button class="btn" type="button" onclick="saveStoreName()">
    Simpan Nama Toko
   </button>
 
@@ -350,6 +403,7 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
   </div>
 
   <button class="btn2"
+   type="button"
    style="width:100%;margin-top:6px"
    onclick="removeQrisImage()">
    Hapus Gambar QRIS
@@ -383,11 +437,12 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
    placeholder="Contoh: 12000">
 
   <div class="actions">
-   <button class="btn" onclick="saveMenu()">Simpan Menu</button>
-   <button class="btn2" onclick="cancelEdit()">Batal / Reset</button>
+   <button class="btn" type="button" onclick="saveMenu()">Simpan Menu</button>
+   <button class="btn2" type="button" onclick="cancelEdit()">Batal / Reset</button>
   </div>
 
   <button class="btn2"
+   type="button"
    style="width:100%;margin-top:15px"
    onclick="returnToCashierWithSound()">
    ← Kembali ke Kasir
@@ -398,6 +453,21 @@ hr{border:0;border-top:1px dashed #a3b899;margin:10px 0}
 </div>
 
 </main>
+
+<!-- ONBOARDING MODAL -->
+<div class="onboarding-backdrop" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+ <div class="onboarding-modal">
+  <h2 id="onboardingTitle">Panduan Kasir Mang Opay</h2>
+  <p>Petunjuk singkat penggunaan saat pertama kali dibuka.</p>
+  <ul class="onboarding-steps">
+   <li><b>1. Pilih Menu & Keranjang:</b> Tekan menu untuk menambah pesanan, lalu atur jumlah (+ / −).</li>
+   <li><b>2. Pembayaran:</b> Pilih <b>QRIS</b> atau <b>TUNAI</b> (bisa pakai preset Rp50.000 / Rp100.000), lalu tekan <b>Buat Struk</b>.</li>
+   <li><b>3. Cetak & Bagikan:</b> Simpan PDF/cetak struk (otomatis masuk riwayat) atau bagikan teks struk.</li>
+   <li><b>4. Pengaturan (⚙️):</b> Ganti nama toko, upload gambar QRIS, dan kelola menu/harga.</li>
+  </ul>
+  <button class="btn-onboarding-ok" type="button" onclick="closeOnboarding()">Mengerti & Mulai</button>
+ </div>
+</div>
 
 <script>
 
@@ -431,6 +501,7 @@ let cart={};
 let lastReceipt=null;
 
 const DEFAULT_STORE_NAME="BUBUR AYAM MANG OPAY";
+const ONBOARDING_KEY="kasir_mang_opay_onboarding_v1";
 
 
 /* NAMA TOKO */
@@ -545,7 +616,7 @@ function getTotal(){
 function renderMenu(){
 
  document.getElementById("menu").innerHTML=MENU.map(p=>`
-  <button onclick="addItem('${escapeHTML(p.id)}')">
+  <button type="button" onclick="addItem('${escapeHTML(p.id)}')">
    <b>${escapeHTML(p.name)}</b>
    <span>${rupiah(p.price)}</span>
   </button>
@@ -593,13 +664,13 @@ function renderCart(){
 
    <div class="qty">
 
-    <button onclick="changeQty('${escapeHTML(p.id)}',-1)">
+    <button type="button" onclick="changeQty('${escapeHTML(p.id)}',-1)">
      −
     </button>
 
     <b>${cart[p.id]}</b>
 
-    <button onclick="changeQty('${escapeHTML(p.id)}',1)">
+    <button type="button" onclick="changeQty('${escapeHTML(p.id)}',1)">
      +
     </button>
 
@@ -642,7 +713,6 @@ function togglePaidField(){
   document.getElementById("paid").value="50000";
  }
 
-
 }
 
 
@@ -657,7 +727,6 @@ function setCashPreset(step){
   return;
  }
 
- // Menghitung kelipatan terkecil yang mencukupi total belanja.
  const amount=Math.ceil(total/step)*step;
 
  document.getElementById("paid").value=amount;
@@ -678,11 +747,11 @@ function renderMenuAdmin(){
 
    <div class="admin-actions">
 
-    <button class="btn2" onclick="editMenu('${escapeHTML(p.id)}')">
+    <button class="btn2" type="button" onclick="editMenu('${escapeHTML(p.id)}')">
      Edit
     </button>
 
-    <button class="btn2" onclick="deleteMenu('${escapeHTML(p.id)}')">
+    <button class="btn2" type="button" onclick="deleteMenu('${escapeHTML(p.id)}')">
      Hapus
     </button>
 
@@ -1236,6 +1305,24 @@ function clearHistory(){
 }
 
 
+/* ONBOARDING */
+
+const onboardingModal=document.getElementById("onboardingModal");
+
+function openOnboarding(){
+ onboardingModal.classList.add("show");
+}
+
+function closeOnboarding(){
+ localStorage.setItem(ONBOARDING_KEY,"1");
+ onboardingModal.classList.remove("show");
+}
+
+onboardingModal.addEventListener("click",(e)=>{
+ if(e.target===onboardingModal)closeOnboarding();
+});
+
+
 /* INISIALISASI APLIKASI */
 
 renderStoreName();
@@ -1249,6 +1336,16 @@ renderMenuAdmin();
 renderHistory();
 
 selectPayment("QRIS");
+
+if(!localStorage.getItem(ONBOARDING_KEY)){
+ openOnboarding();
+}
+
+if("serviceWorker" in navigator && window.isSecureContext){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ });
+}
 
 </script>
 
